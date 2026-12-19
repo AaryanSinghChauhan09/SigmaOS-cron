@@ -1,6 +1,6 @@
 ---
 name: sigmaos-cron-maintenance
-description: Maintain SigmaOS-cron (sigmaos): Crontab manager — list/edit/add/remove entries, system cron.d inspection, expr validation.
+description: "Maintain SigmaOS-cron (sigmaos): Crontab manager — list/edit/add/remove entries, system cron.d inspection, expr validation."
 ---
 
 # SigmaOS-cron Maintenance & Parity Skill
