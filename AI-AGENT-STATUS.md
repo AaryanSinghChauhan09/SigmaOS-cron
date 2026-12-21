@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-cron
 - **Description:** Crontab manager — list/edit/add/remove entries, system cron.d inspection, expr validation.
-- **Implementation:** Rust crate — 1 source file(s), ~286 LOC
+- **Implementation:** Rust crate — 1 source file(s), ~286 LOC + shell tool(s): `sigmaos-cron`
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs: sync AGENTS.md skills and add missing wiki Home.md (2026-12-20)
+- **Last commit:** docs(readme): document both bash + rust tools accurately (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
