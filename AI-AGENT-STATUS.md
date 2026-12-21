@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-cron
 - **Description:** Crontab manager — list/edit/add/remove entries, system cron.d inspection, expr validation.
-- **Implementation:** Rust crate — 1 source file(s), ~286 LOC + shell tool(s): `sigmaos-cron`
+- **Implementation:** Rust — 2 source file(s), ~368 LOC + 2 shell script(s), ~112 LOC + shell tool(s): `sigmaos-cron`
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** docs: add cargo gate for Rust crate alongside shell tool (2026-12-21)
