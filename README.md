@@ -47,4 +47,4 @@ bash -n sigmaos-cron
 
 - `sigmaos-doctor` — system health diagnostics
 - `sigmaos-settings` — desktop settings hub
-- [SigmaOS-cron-scheduling](https://github.com/AaryanSinghChauhan09/SigmaOS-cron-scheduling) — scheduling conventions
+- [SigmaOS-cron-scheduling](https://github.com/AaryanSinghChauhan09/SigmaOS-cron) — scheduling conventions
