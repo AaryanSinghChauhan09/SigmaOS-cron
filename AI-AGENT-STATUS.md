@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 1 source file(s), ~286 LOC + shell tool(s): `sigmaos-cron`
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(readme): document both bash + rust tools accurately (2026-12-21)
+- **Last commit:** docs: add cargo gate for Rust crate alongside shell tool (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
