@@ -3,7 +3,7 @@ name = "sigmaos-cron"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Crontab manager â list/edit/add/remove entries, system cron.d inspection, expr validation."
+description = "Crontab manager — list/edit/add/remove entries, system cron.d inspection, expr validation."
 [[bin]]
 name = "sigmaos-cron"
 path = "src/main.rs"
