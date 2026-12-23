@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-cron` code, tests, manifests, or docu
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "sigmacronmanager2", "sigmacron" |
+| **Provides** | "scheduling" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
