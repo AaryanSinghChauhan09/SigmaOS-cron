@@ -3,6 +3,7 @@ name = "sigmaos-cron"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-cron"
 description = "Crontab manager — list/edit/add/remove entries, system cron.d inspection, expr validation."
 [[bin]]
 name = "sigmaos-cron"
