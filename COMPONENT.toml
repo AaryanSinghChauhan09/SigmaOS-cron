@@ -8,6 +8,7 @@ kind = "system_tool"
 version = "0.1.0"
 format = "bash"
 id = "sigmaos-cron"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "Crontab manager — list/edit/add/remove entries, system cron.d inspection, expr validation."
 
