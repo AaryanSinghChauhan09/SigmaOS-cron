@@ -13,18 +13,20 @@ Crontab management for SigmaOS — ships **two** tools:
 ## Bash CLI (`sigmaos-cron` script)
 
 ```
-sigmaos-cron list [user]           # list crontab (default: current user)
+sigmaos-cron list [user] [--json]  # list crontab (default: current user)
 sigmaos-cron edit [user]           # edit crontab in $EDITOR
 sigmaos-cron add 'EXPR' 'CMD'      # append "EXPR CMD" to your crontab
 sigmaos-cron remove PATTERN        # delete lines matching regex PATTERN
-sigmaos-cron system-list           # list /etc/cron.d + cron.{daily,hourly,weekly,monthly}
+sigmaos-cron system-list [--json]  # list /etc/cron.d + cron.{daily,hourly,weekly,monthly}
 sigmaos-cron -h|--help
 ```
 
 `EXPR` must be a standard 5-field cron expression (`min hour dom mon
 dow`); `cron_expr_ok` validates field count and allowed characters
 (`[0-9*,/-]` plus spaces). `add`/`remove` operate on the current user's
-crontab; other users require sudo.
+crontab; other users require sudo. `--json` emits machine-readable
+output (`{"user","entries":[{schedule,command}|{raw}]}` for `list`;
+`{"cron_d","cron_dirs"}` for `system-list`).
 
 ## Rust CLI (`cargo run` / installed binary)
 
