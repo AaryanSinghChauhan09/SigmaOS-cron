@@ -35,6 +35,31 @@ else
     FAIL=$((FAIL + 1))
 fi
 
+out=$("$TOOL" list --json 2>/dev/null); rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '"entries"'; then
+    echo "ok - list --json emits JSON entries"
+else
+    echo "not ok - list --json (rc=$rc)"
+    FAIL=$((FAIL + 1))
+fi
+
+out=$("$TOOL" system-list --json 2>/dev/null); rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '"cron_d"' && printf '%s' "$out" | grep -q '"cron_dirs"'; then
+    echo "ok - system-list --json emits JSON"
+else
+    echo "not ok - system-list --json (rc=$rc)"
+    FAIL=$((FAIL + 1))
+fi
+
+if command -v python3 >/dev/null 2>&1; then
+    if printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null; then
+        echo "ok - system-list --json parses as JSON"
+    else
+        echo "not ok - system-list --json invalid JSON"
+        FAIL=$((FAIL + 1))
+    fi
+fi
+
 if [ "$FAIL" -eq 0 ]; then
     echo "PASS: all smoke tests passed"
 else

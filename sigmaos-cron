@@ -4,12 +4,12 @@
 # Inspired by Debian's `crontab` tooling and GNOME Scheduled Tasks UI.
 #
 # Commands:
-#   sigmaos-cron list [user]         List crontab entries
-#   sigmaos-cron edit [user]         Edit crontab in $EDITOR
-#   sigmaos-cron add 'EXPR' 'CMD'    Append an entry (user crontab)
-#   sigmaos-cron remove PATTERN      Remove lines matching PATTERN
-#   sigmaos-cron system-list         List /etc/cron.d entries
-#   -h, --help                       Show this help
+#   sigmaos-cron list [user] [--json]  List crontab entries
+#   sigmaos-cron edit [user]           Edit crontab in $EDITOR
+#   sigmaos-cron add 'EXPR' 'CMD'      Append an entry (user crontab)
+#   sigmaos-cron remove PATTERN        Remove lines matching PATTERN
+#   sigmaos-cron system-list [--json]  List /etc/cron.d entries
+#   -h, --help                         Show this help
 #
 # Exit code: 0 ok, 1 usage error.
 
@@ -21,11 +21,11 @@ usage() {
     cat <<EOF
 Usage: $PROG <command> [args]
 
-  list [user]           List crontab (default: current user)
+  list [user] [--json]  List crontab (default: current user)
   edit [user]           Edit crontab in \$EDITOR
   add 'EXPR' 'CMD'      Append "EXPR CMD" to current user's crontab
   remove PATTERN        Delete lines matching PATTERN (regex)
-  system-list           List /etc/cron.d + cron.daily/hourly/weekly/monthly
+  system-list [--json]  List /etc/cron.d + cron.daily/hourly/weekly/monthly
   -h, --help            Show this help
 
 EXPR is standard 5-field cron (min hour dom mon dow). Example:
@@ -42,12 +42,63 @@ cron_expr_ok() {
     return 0
 }
 
+json_escape() {
+    local s="$1"
+    s=${s//\\/\\\\}
+    s=${s//\"/\\\"}
+    s=${s//$'\n'/\\n}
+    s=${s//$'\t'/\\t}
+    printf '%s' "$s"
+}
+
+# Emit one JSON object per non-comment crontab line.
+# 5-field user crontab -> {"schedule","command"}; anything else -> {"raw"}.
+emit_entries_json() {
+    local first=1 line trimmed
+    while IFS= read -r line; do
+        trimmed=${line#"${line%%[![:space:]]*}"}
+        [[ -z "$trimmed" || "$trimmed" == \#* ]] && continue
+        if (( first )); then first=0; else printf ','; fi
+        printf '\n    '
+        # Split into schedule (first 5 fields) + command (rest).
+        local sched cmdrest
+        sched=$(echo "$trimmed" | awk '{print $1" "$2" "$3" "$4" "$5}')
+        cmdrest=$(echo "$trimmed" | awk '{$1=$2=$3=$4=$5=""; sub(/^[ \t]+/,""); print}')
+        if [[ "$sched" =~ ^[0-9*,/@A-Za-z-]+([[:space:]][0-9*,/@A-Za-z-]+){4}$ && -n "$cmdrest" ]]; then
+            printf '{"schedule":"%s","command":"%s"}' "$(json_escape "$sched")" "$(json_escape "$cmdrest")"
+        else
+            printf '{"raw":"%s"}' "$(json_escape "$trimmed")"
+        fi
+    done
+    printf '\n  '
+}
+
 cmd_list() {
-    local user="${1:-$USER}"
+    local user="$USER" json=0 arg
+    for arg in "$@"; do
+        case "$arg" in
+            --json) json=1 ;;
+            -*) echo "$PROG: unknown option: $arg" >&2; return 1 ;;
+            *) user="$arg" ;;
+        esac
+    done
+    local entries
     if [[ "$user" == "$USER" ]]; then
-        crontab -l 2>/dev/null || { echo "(no crontab for $user)"; return 0; }
+        entries=$(crontab -l 2>/dev/null) || entries=""
     else
-        "$SUDO" crontab -l -u "$user" 2>/dev/null || { echo "(no crontab for $user)"; return 0; }
+        entries=$("$SUDO" crontab -l -u "$user" 2>/dev/null) || entries=""
+    fi
+    if (( json )); then
+        printf '{"user":"%s","entries":[' "$(json_escape "$user")"
+        printf '%s' "$entries" | emit_entries_json
+        printf ']}'
+        printf '\n'
+        return 0
+    fi
+    if [[ -z "$entries" ]]; then
+        echo "(no crontab for $user)"
+    else
+        printf '%s\n' "$entries"
     fi
 }
 
@@ -83,6 +134,44 @@ cmd_remove() {
 }
 
 cmd_system_list() {
+    local json=0 arg
+    for arg in "$@"; do
+        case "$arg" in
+            --json) json=1 ;;
+            *) echo "$PROG: unknown option: $arg" >&2; return 1 ;;
+        esac
+    done
+    if (( json )); then
+        printf '{"cron_d":['
+        local first=1 f
+        for f in /etc/cron.d/*; do
+            [[ -f "$f" ]] || continue
+            (( first )) && first=0 || printf ','
+            printf '\n    {"file":"%s","entries":[' "$(json_escape "$f")"
+            local efirst=1
+            while IFS= read -r line; do
+                local trimmed=${line#"${line%%[![:space:]]*}"}
+                [[ -z "$trimmed" || "$trimmed" == \#* ]] && continue
+                (( efirst )) && efirst=0 || printf ','
+                printf '\n      {"raw":"%s"}' "$(json_escape "$trimmed")"
+            done < <(grep -vE '^\s*#|^\s*$' "$f" 2>/dev/null)
+            printf '\n    ]}'
+        done
+        printf '\n  ],"cron_dirs":['
+        first=1
+        for d in daily hourly weekly monthly; do
+            (( first )) && first=0 || printf ','
+            printf '\n    {"dir":"/etc/cron.%s","entries":[' "$d"
+            local efirst=1
+            while IFS= read -r e; do
+                (( efirst )) && efirst=0 || printf ','
+                printf '\n      "%s"' "$(json_escape "$e")"
+            done < <(ls -1 "/etc/cron.$d" 2>/dev/null)
+            printf '\n    ]}'
+        done
+        printf '\n  ]}\n'
+        return 0
+    fi
     echo "== /etc/cron.d =="
     for f in /etc/cron.d/*; do
         [[ -f "$f" ]] && { echo "--- $f"; grep -vE '^\s*#|^\s*$' "$f"; }
@@ -99,7 +188,7 @@ case "${1:-list}" in
     edit)           shift; cmd_edit "$@" ;;
     add)            shift; cmd_add "$@" ;;
     remove|rm)      shift; cmd_remove "$@" ;;
-    system-list)    cmd_system_list ;;
+    system-list)    shift; cmd_system_list "$@" ;;
     -h|--help|help) usage; exit 0 ;;
     "")            cmd_list ;;
     *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
